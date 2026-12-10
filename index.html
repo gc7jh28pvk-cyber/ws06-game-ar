@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a1c">
+<title>WS06 · AR Galaxy Hunt</title>
+<style>
+:root{--cyan:#65f4ff;--purple:#a78bfa;--pink:#ff69d4;--panel:rgba(20,25,55,.94);--muted:#b9c2e8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f7f8ff;background:radial-gradient(ellipse at 50% -10%,#34306c,#11152f 45%,#080a1c 80%);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+header{text-align:center;padding:24px 12px 15px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:800}h1{margin:7px 0;color:white;font-size:clamp(27px,6vw,42px);text-shadow:0 0 18px #55eaff}header p{margin:0;color:var(--muted)}
+main{width:min(900px,94vw);margin:auto}.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stat,.card{background:var(--panel);border:1px solid #3b467c;border-radius:16px;box-shadow:0 12px 35px #0005}.stat{text-align:center;padding:9px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:21px;color:var(--cyan)}
+.card{padding:12px}.stage{height:min(55vh,500px);min-height:320px;position:relative;overflow:hidden;border-radius:13px;border:1px solid #6472b6;background:radial-gradient(circle,#202e60,#080b20 75%);isolation:isolate}
+#camera{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:22px}.planet{font-size:70px;filter:drop-shadow(0 0 22px var(--purple));animation:float 3s infinite}.placeholder p{color:var(--muted);font-size:14px}
+#targets{position:absolute;inset:0;touch-action:manipulation}.star{position:absolute;border:0;background:none;padding:0;font-size:clamp(36px,8vw,56px);filter:drop-shadow(0 0 13px var(--cyan));animation:float 2.2s ease-in-out infinite}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:13px 0 7px}button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}.primary{background:linear-gradient(110deg,var(--cyan),#a5ffdc);color:#071326}.secondary{background:linear-gradient(110deg,#6b55bd,#a14ca8);color:white}.ghost{background:#29345d;color:white}.status{text-align:center;min-height:42px;color:#ffe78a;font-weight:700;line-height:1.5;margin:9px 2px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.info .card{font-size:14px;line-height:1.7;color:#dfe5ff}.info h3{margin:0;color:var(--pink)}.note{font-size:12px;line-height:1.6;color:#aeb8df;margin:12px 3px}footer{text-align:center;color:#8995c6;font-size:12px;padding:18px}
+@keyframes float{50%{transform:translateY(-14px) rotate(8deg)}}@media(max-width:600px){.info{grid-template-columns:1fr}.actions button{flex:1 1 42%;font-size:13px;padding:11px 8px}.stage{min-height:340px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">WS06 · AUGMENTED REALITY WEB GAME</div><h1>🌌 AR GALAXY HUNT</h1><p>ตามล่าดวงดาวในโลกของคุณ</p></header>
+<main>
+<div class="hud"><div class="stat"><small>คะแนน</small><strong id="score">0</strong></div><div class="stat"><small>เวลา</small><strong><span id="time">60</span> วิ</strong></div><div class="stat"><small>เป้าหมาย</small><strong>15 ดวง</strong></div></div>
+<section class="card">
+<div class="stage"><video id="camera" autoplay playsinline webkit-playsinline muted></video><div class="placeholder" id="placeholder"><div class="planet">🪐</div><h3>พร้อมเริ่มภารกิจหรือยัง?</h3><p>เปิดกล้องเพื่อค้นหาดวงดาว หรือทดลองโหมดจำลอง</p></div><div id="targets"></div></div>
+<div class="actions"><button class="primary" id="cameraBtn">📷 เริ่มเกมและเปิดกล้อง</button><button class="secondary" id="demoBtn">เล่นโหมดจำลอง</button><button class="ghost" id="resetBtn">เริ่มใหม่ ↻</button></div><div class="status" id="status" aria-live="polite">กดเริ่มเกม แล้วแตะดาวที่ปรากฏบนหน้าจอ</div>
+</section>
+<section class="info"><article class="card"><h3>🎮 วิธีเล่น</h3>1. กดเริ่มเกมและอนุญาตกล้อง<br>2. มองหาดาวบนหน้าจอ<br>3. แตะดาวเพื่อรับคะแนน<br>4. เก็บ 15 ดวงภายใน 60 วินาที</article><article class="card"><h3>✨ เทคนิค Effect</h3>• Neon Glow — แสงเรืองรอง<br>• Floating — ดาวลอยขึ้นลง<br>• Particle Pop — ประกายเมื่อแตะ<br>• Camera Overlay — ซ้อนวัตถุบนภาพกล้อง</article></section>
+<p class="note">หมายเหตุ: เกมนี้เป็น Camera Overlay AR คือซ้อนวัตถุเสมือนบนภาพจากกล้อง ยังไม่ใช่ AR แบบตรวจจับพื้นผิว ต้องเปิดผ่าน HTTPS และอนุญาตกล้อง</p>
+</main><footer>WS06 Game AR Web · HTML + CSS + JavaScript</footer>
+<script>
+(()=> {
+const video=document.getElementById('camera'),placeholder=document.getElementById('placeholder'),targets=document.getElementById('targets'),scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),statusEl=document.getElementById('status');
+let stream=null,score=0,time=60,running=false,timer=null,spawner=null;
+const say=t=>statusEl.textContent=t;
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.pause();video.srcObject=null;video.style.display='none'}
+function clearRound(){clearInterval(timer);clearInterval(spawner);timer=spawner=null;running=false;targets.innerHTML=''}
+function particles(x,y){for(let i=0;i<5;i++){const e=document.createElement('span');e.textContent='✦';e.style.cssText=`position:absolute;left:calc(${x}% + ${(Math.random()-.5)*50}px);top:calc(${y}% + ${(Math.random()-.5)*40}px);color:#fff;font-size:22px;pointer-events:none`;targets.appendChild(e);setTimeout(()=>e.remove(),500)}}
+function addStar(){if(!running)return;const e=document.createElement('button');e.className='star';e.textContent=['⭐','🌟','💫','✨','🔆'][Math.floor(Math.random()*5)];e.setAttribute('aria-label','เก็บดาว');const x=7+Math.random()*82,y=8+Math.random()*78;e.style.left=x+'%';e.style.top=y+'%';e.onclick=()=>{if(!running)return;score++;scoreEl.textContent=score;particles(x,y);e.remove();if(score>=15)finish(true)};targets.appendChild(e);setTimeout(()=>e.remove(),5000)}
+function finish(win){clearRound();say(win?'🏆 สำเร็จ! เก็บดาวครบ 15 ดวงแล้ว':'หมดเวลา! คุณเก็บได้ '+score+' ดวง ลองอีกครั้งได้เลย')}
+function startRound(){clearRound();score=0;time=60;running=true;scoreEl.textContent=0;timeEl.textContent=60;say('เริ่มภารกิจแล้ว! แตะดาวให้ครบ 15 ดวง');for(let i=0;i<5;i++)addStar();spawner=setInterval(addStar,950);timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)finish(false)},1000)}
+function errorText(e){if(!window.isSecureContext)return'เว็บไซต์นี้ไม่ใช่ HTTPS กล้องจึงถูกบล็อก กรุณาเปิดลิงก์ https://';if(e.name==='NotAllowedError'||e.name==='PermissionDeniedError')return'ไม่ได้รับอนุญาตใช้กล้อง: ไปที่ Settings > Safari > Camera แล้วเลือก Allow';if(e.name==='NotFoundError')return'ไม่พบกล้องในอุปกรณ์';if(e.name==='NotReadableError')return'กล้องกำลังถูกใช้งานโดยแอปอื่น กรุณาปิดแอปนั้นก่อน';return'เปิดกล้องไม่สำเร็จ ('+(e.name||'unknown')+') กรุณาเปิดด้วย Safari และตรวจสอบสิทธิ์กล้อง'}
+async function openCamera(){if(!navigator.mediaDevices?.getUserMedia){say('เบราว์เซอร์นี้ไม่รองรับกล้อง กรุณาเปิดด้วย Safari รุ่นล่าสุด');return}if(!window.isSecureContext){say('ต้องเปิดเว็บไซต์ผ่าน HTTPS กรุณาใช้ลิงก์ https://');return}stopCamera();say('กำลังขออนุญาตกล้อง...');try{let s;try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}})}catch(_){s=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}stream=s;video.srcObject=s;video.muted=true;video.playsInline=true;video.setAttribute('webkit-playsinline','');video.style.display='block';placeholder.style.display='none';await video.play();startRound()}catch(e){stopCamera();placeholder.style.display='grid';say(errorText(e))}}
+document.getElementById('cameraBtn').addEventListener('click',openCamera);
+document.getElementById('demoBtn').addEventListener('click',()=>{stopCamera();placeholder.style.display='grid';startRound()});
+document.getElementById('resetBtn').addEventListener('click',()=>{clearRound();stopCamera();placeholder.style.display='grid';score=0;time=60;scoreEl.textContent=0;timeEl.textContent=60;say('พร้อมแล้ว! เลือกเริ่มเกมหรือโหมดจำลอง')});
+window.addEventListener('pagehide',()=>{clearRound();stopCamera()});
+})();
+</script>
+</body></html>
