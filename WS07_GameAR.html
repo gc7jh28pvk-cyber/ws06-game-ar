@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR Treasure Hunt | WS07</title>
+<style>
+:root{--cyan:#55f6ff;--pink:#ff4fd8;--yellow:#ffe66d;--dark:#080b20}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#24245a,#090b1d 60%);color:#fff;font-family:system-ui,"Noto Sans Thai",sans-serif;min-height:100vh}
+header{text-align:center;padding:20px 12px 12px}
+h1{margin:0;color:var(--cyan);font-size:clamp(25px,5vw,38px);text-shadow:0 0 18px #28dfff}
+header p{margin:6px 0;color:#c8c9e8}
+.wrap{width:min(940px,94vw);margin:auto}
+.panel{background:#111631;border:1px solid #343d70;border-radius:20px;padding:14px;box-shadow:0 12px 35px #0006}
+.hud{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:#20294d;padding:9px 14px;border-radius:12px;font-weight:700}
+.stat span{color:var(--yellow)}
+.stage{height:min(62vh,540px);min-height:330px;position:relative;overflow:hidden;border-radius:16px;background:#090d20;border:2px solid #46518b}
+#camera{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+#fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:radial-gradient(circle,#29366a,#090d20 70%)}
+#fallback .orb{font-size:75px;filter:drop-shadow(0 0 22px var(--cyan));animation:pulse 2s infinite}
+#gameLayer{position:absolute;inset:0;overflow:hidden;touch-action:manipulation}
+.gem{position:absolute;border:0;background:transparent;font-size:clamp(34px,7vw,54px);cursor:pointer;filter:drop-shadow(0 0 12px #62f5ff);animation:float 2.6s ease-in-out infinite;transition:transform .15s}
+.gem:active{transform:scale(1.5)}
+@keyframes float{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 -17px;rotate:8deg}}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:13px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;color:#081020;background:linear-gradient(110deg,var(--cyan),#8cffd7);box-shadow:0 5px 18px #28dfff33}
+button.secondary{background:#303b68;color:white;box-shadow:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+.note{color:#c6cbe8;font-size:13px;line-height:1.6;margin:12px 3px 2px}
+#message{min-height:28px;text-align:center;color:var(--yellow);font-weight:700;margin-top:8px}
+.instructions{margin-top:14px;color:#dce1ff;line-height:1.7}
+.instructions h2{color:var(--pink);font-size:18px;margin:4px 0}
+footer{text-align:center;color:#9ca5d1;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>💎 AR TREASURE HUNT</h1>
+  <p>WS07 Game AR สำหรับนักเรียน · ตามล่าคริสตัลในโลกจริง</p>
+</header>
+<main class="wrap">
+<section class="panel">
+  <div class="hud">
+    <div class="stat">คะแนน: <span id="score">0</span></div>
+    <div class="stat">เวลา: <span id="time">45</span> วินาที</div>
+    <div class="stat">เป้าหมาย: <span>เก็บ 10 เม็ด</span></div>
+  </div>
+  <div class="stage" id="stage">
+    <video id="camera" autoplay playsinline muted></video>
+    <div id="fallback"><div><div class="orb">✨</div><b>พร้อมออกล่าคริสตัลหรือยัง?</b><p>กด “เริ่มเกม” เพื่อเปิดกล้อง หรือทดลองโหมดจำลองได้</p></div></div>
+    <div id="gameLayer"></div>
+  </div>
+  <div class="controls">
+    <button id="start">▶ เริ่มเกม / เปิดกล้อง</button>
+    <button class="secondary" id="demo">ทดลองโหมดจำลอง</button>
+    <button class="secondary" id="reset">↻ เริ่มใหม่</button>
+  </div>
+  <div id="message" role="status">แตะคริสตัลที่ปรากฏบนหน้าจอเพื่อสะสมคะแนน</div>
+  <p class="note">หมายเหตุ: โหมดกล้องจะแสดงวัตถุเสมือนซ้อนบนภาพจากกล้อง (camera-overlay AR) ไม่ได้ตรวจจับพื้นผิวหรือวางวัตถุแบบยึดตำแหน่งจริง ต้องเปิดผ่าน HTTPS หรือ localhost และอนุญาตใช้กล้อง</p>
+</section>
+<section class="panel instructions">
+  <h2>วิธีเล่น</h2>
+  1. กดเริ่มเกมและอนุญาตให้เว็บไซต์ใช้กล้อง หรือเลือกโหมดจำลอง<br>
+  2. มองหาคริสตัล 💎 ที่ลอยอยู่บนหน้าจอ แล้วแตะเพื่อเก็บ<br>
+  3. เก็บให้ได้ 10 คะแนนภายใน 45 วินาทีเพื่อชนะเกม
+  <h2>เทคนิค Effect ที่ใช้</h2>
+  • Neon Glow: เรืองแสงรอบวัตถุด้วย CSS drop-shadow และ text-shadow<br>
+  • Floating Animation: ทำให้คริสตัลลอยขึ้นลงด้วย keyframes<br>
+  • Camera Overlay: นำภาพกล้องมาเป็นฉากหลังและวางวัตถุเสมือนทับ<br>
+  • Responsive Design: ปรับขนาดให้เหมาะกับหน้าจอมือถือและคอมพิวเตอร์
+</section>
+</main>
+<footer>ผลงานตัวอย่างสำหรับใบงาน WS07 · HTML + CSS + JavaScript</footer>
+<script>
+const video=document.getElementById('camera'), fallback=document.getElementById('fallback');
+const layer=document.getElementById('gameLayer'), scoreEl=document.getElementById('score'), timeEl=document.getElementById('time'), message=document.getElementById('message');
+let score=0,time=45,timer=null,playing=false,stream=null,spawnTimer=null;
+const emojis=['💎','⭐','🔮','💠','✨'];
+function setMessage(t){message.textContent=t}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none'}
+function clearGame(){clearInterval(timer);clearInterval(spawnTimer);timer=spawnTimer=null;playing=false;layer.innerHTML=''}
+function addGem(){
+ if(!playing)return;
+ const gem=document.createElement('button');gem.className='gem';gem.type='button';
+ gem.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+ gem.setAttribute('aria-label','เก็บคริสตัล');
+ const x=5+Math.random()*82,y=8+Math.random()*76;
+ gem.style.left=x+'%';gem.style.top=y+'%';gem.style.animationDelay=(Math.random()*-2)+'s';
+ gem.addEventListener('click',()=>{
+   if(!playing)return;score++;scoreEl.textContent=score;
+   gem.textContent='✨';gem.style.transform='scale(1.8)';gem.disabled=true;
+   setTimeout(()=>gem.remove(),130);
+   if(score>=10)finish(true);
+ });
+ layer.appendChild(gem);
+ setTimeout(()=>{if(gem.isConnected)gem.remove()},5000);
+}
+function finish(win){
+ clearGame();setMessage(win?'🎉 ยอดเยี่ยม! คุณเก็บคริสตัลครบ 10 เม็ดแล้ว':'หมดเวลา! ลองอีกครั้งเพื่อทำคะแนนให้ได้ 10');
+}
+function begin(){
+ clearGame();score=0;time=45;scoreEl.textContent=score;timeEl.textContent=time;playing=true;
+ setMessage('เริ่มแล้ว! แตะเก็บคริสตัลให้ครบ 10 เม็ด');
+ for(let i=0;i<4;i++)addGem();
+ spawnTimer=setInterval(addGem,1050);
+ timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)finish(score>=10)},1000);
+}
+async function startCamera(){
+ try{
+  stopCamera();
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  video.srcObject=stream;video.style.display='block';fallback.style.display='none';
+  await video.play();begin();
+ }catch(err){
+  fallback.style.display='grid';
+  setMessage('เปิดกล้องไม่สำเร็จ: อนุญาตกล้องและเปิดผ่าน HTTPS หรือเลือกโหมดจำลอง');
+ }
+}
+document.getElementById('start').addEventListener('click',()=>{
+ if(!navigator.mediaDevices?.getUserMedia){setMessage('เบราว์เซอร์นี้ไม่รองรับกล้อง กรุณาใช้โหมดจำลอง');return}
+ startCamera();
+});
+document.getElementById('demo').addEventListener('click',()=>{stopCamera();fallback.style.display='grid';begin()});
+document.getElementById('reset').addEventListener('click',()=>{clearGame();stopCamera();fallback.style.display='grid';score=0;time=45;scoreEl.textContent=0;timeEl.textContent=45;setMessage('พร้อมเริ่มใหม่แล้ว กดปุ่มเริ่มเกมได้เลย')});
+window.addEventListener('pagehide',()=>{clearGame();stopCamera()});
+</script>
+</body>
+</html>
